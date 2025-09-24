@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Romantic Proposal</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom right, #fbc2eb, #a6c1ee);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  padding: 25px;
+  max-width: 450px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.card.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  animation: fadeInImg 1s ease;
+}
+@keyframes fadeInImg {
+  from {opacity: 0; transform: scale(0.9);}
+  to {opacity: 1; transform: scale(1);}
+}
+button {
+  padding: 12px 25px;
+  font-weight: bold;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  margin: 8px;
+  transition: all 0.3s ease;
+}
+.yes-btn { background-color: #ff6b81; color: white; }
+.yes-btn:hover { transform: scale(1.1); }
+.no-btn { background-color: #ccc; color: #333; position: relative; }
+.continue-btn { background: linear-gradient(to right, #ff6b81, #f7d794); color: white; }
+.message { margin: 10px 0; font-weight: bold; color: #ff6b81; min-height: 24px; }
+.fade-text {
+  animation: fadeInText 1s ease;
+}
+@keyframes fadeInText {
+  from {opacity:0; transform: translateY(10px);}
+  to {opacity:1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="card show" id="card">
+  <h2>Ek Khaas Sawaal</h2>
+  <p>Main tumse kuch poochna chahta hoon...</p>
+  <button class="continue-btn" id="startBtn">Continue</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="https://raw.githubusercontent.com/kartik20083/song/main/Mere%20Bina.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const pages = [
+  {title:"Shayari Page ❤️", content:"Tujhse milkar aisa laga,\nJaise khil khil gaye ho phool,\nHar pal tumhari yaadon mein khoya rehta hoon,\nTum hi meri zindagi ka sukoon ho...", image:"https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=400&q=80"},
+  {title:"Tareef Page 🌟", content:"Aankhein tumhari sitaro jaisi chamakti hain,\nHasi tumhari phoolo jaisi mehkti hai,\nHar pal tumhare saath jeene ka man karta hai,\nTum ho meri zindagi ki sabse pyari baat...", image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80"},
+  {title:"Flirt Page 😉", content:"Kya tum WiFi ho?\nKyuki main connect hone ka try kar raha hoon...\nAur agar tum phone ho to main charging laga doon?\nTaki hum hamesha connected rahein!", image:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"},
+  {title:"Jokes Page 😄", content:"Meri life before you: Black & White\nMeri life after you: Colored 4K HD!\nTum ho meri personal comedian,\nJiske saath har pal fun hai guaranteed!", image:"https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"},
+  {title:"Romantic Page 💕", content:"Jab tum muskurate ho to lagta hai,\nJaise chaand nikla ho andheri raat mein,\nTumhari aawaz sunti hoon to lagta hai,\nJaise koi gaana baj raha ho dil ki baat mein...", image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80"},
+  {title:"Compliments Page 🍯", content:"Tumhari muskurahat hai mera sukun,\nTumhari baatein hai meri dua,\nTum ho meri har khushi ka sabab,\nTum ho meri zindagi ki hawa...", image:"https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80"},
+  {title:"Fun Page 🎭", content:"Tum mere saath ho to lagta hai,\nJaise main comedy show dekh raha hoon,\nPar tumse zyada hasi aati hai,\nTum ho meri personal joker! 🤡", image:"https://images.unsplash.com/photo-1509474520651-7e8f8f1e6ed0?auto=format&fit=crop&w=400&q=80"},
+  {title:"Heart Page 💖", content:"Dil ke armaan aankhon mein beh gaye,\nTumse milke sab khwab sach ho gaye,\nTumhare bina adhoora tha har pal,\nAb tum ho to zindagi rangeen ho gayi...", image:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80"},
+  {title:"Playful Page 🎯", content:"Tum itni cute ho ki main chupa ke rakhna chahta hoon,\nPar phir socha sabko dikhao tumhari khoobsurti!\nTumhare liye main kuch bhi kar sakta hoon...\nBas 'No' mat bolna! 😜", image:"https://images.unsplash.com/photo-1524492449090-1c6cbdf69a6f?auto=format&fit=crop&w=400&q=80"},
+  {title:"Special Moments 🌸", content:"Har yaad tumhari mere dil ke kareeb hai,\nHar pal tumhare saath jeene ka man karta hai,\nTum ho meri zindagi ki roshni...", image:"https://images.unsplash.com/photo-1520848315518-7cb53e44f9f0?auto=format&fit=crop&w=400&q=80"},
+  {title:"Promise Page ✨", content:"Main vaada karta hoon, hamesha tumhare saath rahunga,\nHar mushkil mein tumhara saath dunga,\nTum meri duniya ho aur main tumhara...", image:"https://images.unsplash.com/photo-1520630918323-4e05c74b6035?auto=format&fit=crop&w=400&q=80"},
+  {title:"Adventure Page 🏞️", content:"Zindagi ke safar mein tumhare saath har pal adventurous lage,\nHar din naye sapne dekhe aur poore kiye tumhare saath...", image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80"},
+  {title:"Memory Lane 🕊️", content:"Har photo, har yaad humari zindagi ko aur bhi khubsurat banati hai,\nTum ho meri happiness ka source...", image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80"},
+  {title:"Love Letter 💌", content:"Ye dil ke alfaaz sirf tumhare liye hain,\nHar lafz mere pyaar ka izhaar karta hai,\nTum ho meri sabse badi khushi...", image:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80"}
+];
+
+const finalProposal = {title:"Final Proposal 💍", content:"Ab poochta hoon woh sawaal jiske liye sab kuch shuru kiya...\nMeri zindagi ki raani banogi?", image:"https://images.unsplash.com/photo-1556228724-4a6f63d6c9c8?auto=format&fit=crop&w=400&q=80"};
+
+const emotionalMessages = [
+  "My heart just broke a little... 😢",
+  "Are you sure? Think about all our memories... 💭",
+  "But we're perfect together! ✨",
+  "This can't be happening... 💔",
+  "You're tearing me apart! 😭"
+];
+
+let currentPage = 0;
+let noCount = 0;
+
+const card = document.getElementById('card');
+const music = document.getElementById('bgMusic');
+const startBtn = document.getElementById('startBtn');
+
+startBtn.addEventListener('click', () => {
+  music.play().catch(e=>console.log(e));
+  showFirstProposal();
+});
+
+function showFirstProposal() {
+  card.classList.remove('show');
+  setTimeout(()=>card.classList.add('show'),50);
+  card.innerHTML = `
+    <h2>Do you love me?</h2>
+    <button class="yes-btn" id="firstYesBtn">Yes ❤️</button>
+    <button class="no-btn" id="firstNoBtn">No</button>
+    <div class="message" id="firstMsg"></div>
+  `;
+  const firstYesBtn = document.getElementById('firstYesBtn');
+  const firstNoBtn = document.getElementById('firstNoBtn');
+  const firstMsg = document.getElementById('firstMsg');
+
+  firstYesBtn.addEventListener('click', ()=>showNextPages());
+  firstNoBtn.addEventListener('click', ()=>handleNoButton(firstNoBtn, firstMsg));
+}
+
+function handleNoButton(button,msgDiv){
+  noCount++;
+  const randomX = Math.random()*120-60;
+  const randomY = Math.random()*80-40;
+  const randomRotate = Math.random()*30-15;
+  button.style.transform = `translate(${randomX}px,${randomY}px) rotate(${randomRotate}deg)`;
+  if(noCount>=5){ button.style.backgroundColor="#f87171"; button.style.color="white"; button.style.transform+=" scale(0.7)";}
+  if(noCount>=10){ button.style.transform+=" scale(0.3)"; button.style.opacity="0.3";}
+  if(noCount>=15){ button.style.display="none";}
+  msgDiv.innerText = emotionalMessages[Math.min(noCount-1,emotionalMessages.length-1)];
+}
+
+function showNextPages() {
+  card.classList.remove('show');
+  setTimeout(()=>card.classList.add('show'),50);
+
+  if(currentPage < pages.length){
+    const page = pages[currentPage];
+    card.innerHTML = `
+      <h2>${page.title}</h2>
+      <img src="${page.image}" alt="${page.title}">
+      <p class="fade-text" style="white-space: pre-line;">${page.content}</p>
+      <br>
+      <button class="continue-btn" id="continueBtn">Continue Journey →</button>
+    `;
+    document.getElementById('continueBtn').addEventListener('click',()=>{
+      currentPage++;
+      showNextPages();
+    });
+  } else {
+    // Final Proposal Yes/No
+    card.innerHTML = `
+      <h2>${finalProposal.title}</h2>
+      <img src="${finalProposal.image}" alt="${finalProposal.title}">
+      <p class="fade-text" style="white-space: pre-line;">${finalProposal.content}</p>
+      <br>
+      <button class="yes-btn" id="finalYesBtn">Yes 💍</button>
+      <button class="no-btn" id="finalNoBtn">No</button>
+      <div class="message" id="finalMsg"></div>
+    `;
+    const finalYesBtn = document.getElementById('finalYesBtn');
+    const finalNoBtn = document.getElementById('finalNoBtn');
+    const finalMsg = document.getElementById('finalMsg');
+    finalYesBtn.addEventListener('click',()=>showFinalPage());
+    finalNoBtn.addEventListener('click',()=>handleNoButton(finalNoBtn,finalMsg));
+  }
+}
+
+function showFinalPage(){
+  card.innerHTML = `
+    <h2>YES! 💖</h2>
+    <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=300&q=80">
+    <p>You've made me the happiest person! 🎉</p>
+    <p>Thanks and being the best, I love you the most, thanks for everything ❤️</p>
+  `;
+  card.classList.add('show');
+}
+</script>
+
+</body>
+</html>
